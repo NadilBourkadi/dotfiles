@@ -48,7 +48,6 @@ return {
     }))
 
     local preview_dir = "/tmp/nvim-md-preview"
-    local previewed_path = nil
     local augroup = vim.api.nvim_create_augroup("MdHtmlPreview", { clear = true })
 
     local css = [[
@@ -134,6 +133,52 @@ img { max-width: 100%; height: auto; }]]
       jobs[abs] = job
     end
 
+    -- Chrome on macOS only: reload the tab showing `url` if one is open.
+    -- Calls cb(true) when a tab was found (and reloaded, and raised if
+    -- `focus`), cb(false) otherwise -- including when Chrome isn't running or
+    -- osascript is unavailable. Never launches Chrome itself.
+    local reload_script = [[
+on run argv
+  set target to item 1 of argv
+  set doFocus to item 2 of argv is "1"
+  if application "Google Chrome" is not running then return "no"
+  tell application "Google Chrome"
+    repeat with w in windows
+      set i to 0
+      repeat with t in tabs of w
+        set i to i + 1
+        if URL of t starts with target then
+          tell t to reload
+          if doFocus then
+            set active tab index of w to i
+            set index of w to 1
+            activate
+          end if
+          return "yes"
+        end if
+      end repeat
+    end repeat
+  end tell
+  return "no"
+end run]]
+    local function reload_open_tab(out, focus, cb)
+      if vim.fn.has("mac") == 0 or vim.fn.executable("osascript") == 0 then return cb(false) end
+      -- Chrome reports the resolved path (/private/tmp/...), not the /tmp
+      -- symlink vim.ui.open was given, so match on the real path.
+      local url = "file://" .. (vim.uv.fs_realpath(out) or out)
+      -- The timeout keeps a pending Automation permission prompt or a hung
+      -- Chrome from stalling the fallback open.
+      vim.system({ "osascript", "-e", reload_script, url, focus and "1" or "0" }, { text = true, timeout = 3000 },
+        vim.schedule_wrap(function(res)
+          if res.code ~= 0 and focus then
+            local why = vim.trim(res.stderr or "")
+            if why == "" then why = res.signal ~= 0 and "timed out" or ("exit " .. res.code) end
+            vim.notify("Chrome reload failed, opening a new tab: " .. why, vim.log.levels.WARN)
+          end
+          cb(res.code == 0 and vim.trim(res.stdout or "") == "yes")
+        end))
+    end
+
     vim.keymap.set("n", "<leader>mp", "<cmd>RenderMarkdown toggle<CR>", { desc = "Toggle markdown preview" })
     vim.keymap.set("n", "<leader>mh", function()
       local src = vim.api.nvim_buf_get_name(0)
@@ -143,26 +188,25 @@ img { max-width: 100%; height: auto; }]]
       end
 
       local abs = vim.fn.fnamemodify(src, ":p")
-      if previewed_path == abs then
-        generate_html(abs)
-        return
-      end
-
+      -- Always open the page, even if this file was already previewed: the
+      -- on-save hook keeps it fresh, so pressing again is how a closed tab
+      -- comes back.
       generate_html(abs, function(out)
-        local ok, err = pcall(vim.ui.open, out)
-        if not ok then
-          vim.notify("Failed to open browser: " .. tostring(err), vim.log.levels.ERROR)
-          return
-        end
-        previewed_path = abs
+        reload_open_tab(out, true, function(found)
+          if found then return end
+          local ok, err = pcall(vim.ui.open, out)
+          if not ok then
+            vim.notify("Failed to open browser: " .. tostring(err), vim.log.levels.ERROR)
+          end
+        end)
 
-        -- Set up autocmd to regenerate HTML on save
+        -- Regenerate HTML on save (one watcher, for the latest previewed file)
         vim.api.nvim_clear_autocmds({ group = augroup })
         vim.api.nvim_create_autocmd("BufWritePost", {
           group = augroup,
           pattern = abs,
           callback = function()
-            generate_html(abs)
+            generate_html(abs, function(out) reload_open_tab(out, false, function() end) end)
           end,
         })
       end)
