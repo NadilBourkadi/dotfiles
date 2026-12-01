@@ -25,29 +25,24 @@ All changes follow this workflow — no exceptions:
    logical flow, and write clear final messages. Do this proactively —
    present the user with a clean branch, don't ask permission first.
 4. **Self-review.** After rebasing, review your own work with the
-   **built-in `/code-review` skill at `medium` effort**. There is no
-   language parameter any more — that was the old custom skill.
+   **`/pr-review` skill** (generic template — no language argument for
+   this repo). **Do not use the built-in `/code-review`** — `/pr-review` is
+   the standing choice here, whatever the effort level.
 
-   **Invoke it as a skill, never via the `Workflow` tool.** The
-   code-review *workflow* only defines `high`/`xhigh`/`max`: passing it
-   `medium` or `low` does not lower the effort, it silently falls back
-   to `high` **and** re-reads your argument as a free-form review
-   target, so you get the full agent fan-out plus a junk instruction in
-   every prompt. `medium` and `low` exist only on the inline path, which
-   runs in-context without that fan-out. Call the skill and let it route.
-
-   `medium` is the standing level for *every* change here. Only go to
-   `high` if the user asks explicitly — it burns far more tokens without
-   finding more of what actually breaks this repo.
+   `/pr-review` launches one sonnet sub-agent that reviews
+   `git diff <base>...HEAD` and returns findings ranked `blocker` /
+   `high` / `medium` / `low` / `question`. Relay its result to the user
+   verbatim, then act on it.
 
    **Loop, terminating on severity — cap two passes.** This repo's
    changes are small; the loop exists because fix code is the
    least-reviewed code there is, not to grind:
 
    ```
-   pass 1:  review the whole change   ->  apply  ->  commit
-   pass 2:  review the FIX COMMITS only (/code-review medium <sha>)
-   STOP when a pass returns no high and no medium findings.
+   pass 1:  /pr-review the whole branch  ->  apply  ->  commit
+   pass 2:  /pr-review again, telling it to comment ONLY on the fix
+            commits (<sha>..HEAD) -- it diffs the whole branch otherwise
+   STOP when a pass returns no blocker, high or medium findings.
    CAP: two passes. Going further needs a reason said out loud.
    ```
 
@@ -57,7 +52,7 @@ All changes follow this workflow — no exceptions:
    them into one sweep after the loop ends, and prefer the minimal edit
    (a comment over a rename, a docstring over a refactor).
 
-   Action `medium` and above without asking. For `low`/`question`, fix
+   Action `blocker`, `high` and `medium` without asking. For `low`/`question`, fix
    them if the right answer is obvious; otherwise leave them for the
    user. **The condition decides — do not ask whether to run the next
    pass.** The whole cycle runs to completion autonomously.
