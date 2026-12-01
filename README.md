@@ -430,7 +430,7 @@ These work when focused in the tree:
 | Binding | Action |
 |---------|--------|
 | `,mp` | Toggle markdown preview |
-| `,mh` | Preview markdown as HTML in browser (images inlined, so they survive copy-paste) |
+| `,mh` | Preview markdown as HTML in browser (images inlined, so they survive copy-paste). Reloads the tab if open, reopens it if closed; also reloads on save (Chrome on macOS; other setups open a new tab) |
 
 #### Snippets (LuaSnip)
 
