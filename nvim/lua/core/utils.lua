@@ -53,6 +53,24 @@ function M.find_project_root(bufnr)
   }) or vim.fn.getcwd()
 end
 
+--- Default branch of the repository in the current working directory:
+--- the one origin/HEAD names, else a local main or master, else main
+---@return string
+function M.default_branch()
+  local ref = vim.fn.systemlist({ "git", "symbolic-ref", "refs/remotes/origin/HEAD" })[1]
+  local name = vim.v.shell_error == 0 and ref and ref:match("^refs/remotes/origin/(.+)$")
+  if name then
+    return name
+  end
+  for _, branch in ipairs({ "main", "master" }) do
+    vim.fn.system({ "git", "show-ref", "--verify", "--quiet", "refs/heads/" .. branch })
+    if vim.v.shell_error == 0 then
+      return branch
+    end
+  end
+  return "main"
+end
+
 -- Cache: project root -> { path = string|false, time = number }
 local poetry_venv_cache = {}
 local CACHE_TTL = 300 -- 5 minutes

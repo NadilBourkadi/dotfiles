@@ -337,7 +337,7 @@ These work when focused in the tree:
 | Binding | Action |
 |---------|--------|
 | `,gv` | Diff working tree |
-| `,gm` | Diff branch (vs master) |
+| `,gm` | Diff branch (vs default branch) |
 | `,gh` | Current file history |
 | `,gH` | Full branch history |
 | `,gc` | Close diffview |

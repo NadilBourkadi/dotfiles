@@ -1,14 +1,6 @@
 -- GitHub line opener (no external dependencies)
 
--- Get the default branch (main or master)
-local function get_default_branch()
-  local ref = vim.fn.systemlist("git symbolic-ref refs/remotes/origin/HEAD")[1]
-  if vim.v.shell_error == 0 and ref then
-    return ref:match("refs/remotes/origin/(.+)$")
-  end
-  -- Fallback to master if we can't detect
-  return "master"
-end
+local default_branch = require("core.utils").default_branch
 
 -- Build GitHub URL and open in browser
 local function open_github_url(mode, ref)
@@ -76,7 +68,7 @@ end
 
 -- Build flattened keys table
 local keys = {}
-vim.list_extend(keys, github_keys("<leader>go", get_default_branch, "Open line on GitHub (default branch)"))
+vim.list_extend(keys, github_keys("<leader>go", default_branch, "Open line on GitHub (default branch)"))
 vim.list_extend(keys, github_keys("<leader>gO", get_head_rev, "Open line on GitHub (current commit)"))
 
 return {

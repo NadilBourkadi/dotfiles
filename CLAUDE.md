@@ -13,7 +13,7 @@ All changes follow this workflow — no exceptions:
 
 1. **Branch.** Create a descriptive feature branch (e.g.
    `fix/table-rendering`, `feat/new-language-go`). Never commit directly
-   to `master`.
+   to `main`.
 2. **Commit as you go.** After each meaningful, self-contained change,
    create an atomic commit. An atomic commit is one logical change —
    the codebase should build and pass tests at every commit. Don't
@@ -69,7 +69,7 @@ All changes follow this workflow — no exceptions:
      comments. Address them with new commits on the branch, push, and let
      the user know.
    - If the user approves, merge the PR on GitHub with
-     `gh pr merge <number> --rebase --delete-branch`, then pull `master`
+     `gh pr merge <number> --rebase --delete-branch`, then pull `main`
      locally.
 
 Additional rules:
