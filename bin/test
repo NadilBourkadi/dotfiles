@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# bin/test [pytest arguments]
+# Runs the tests in tests/. Run from anywhere; not symlinked to ~/.local/bin.
+# Must stay valid under macOS's bash 3.2.
+set -euo pipefail
+
+# CDPATH off: with it set, a relative "bin/.." can land in another checkout.
+CDPATH='' cd "$(dirname "$0")/.."
+
+if command -v pytest >/dev/null 2>&1; then
+  exec pytest tests/ "$@"
+fi
+exec python3 -m pytest tests/ "$@"

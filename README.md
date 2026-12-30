@@ -507,10 +507,11 @@ dotfiles/
 │   ├── functions.zsh      # Shell functions (av, kill-orphan-nvims)
 │   └── wsl.zsh            # WSL predicates (_is_wsl, _wsl_console_login)
 ├── tmux.conf           # Tmux configuration
-├── bin/                # Helper scripts (symlinked to ~/.local/bin)
+├── bin/                # Helper scripts (symlinked to ~/.local/bin, except test)
 │   ├── claude-statusbar-hook    # Claude Code hook writer
 │   ├── claude-statusbar-status  # Tmux status-right reader
-│   └── alacritty-windows-sync   # Generates the Windows Alacritty config (WSL)
+│   ├── alacritty-windows-sync   # Generates the Windows Alacritty config (WSL)
+│   └── test                     # Runs the tests in tests/ (not symlinked)
 ├── alacritty.toml      # Alacritty config for macOS / native Linux
 ├── wslconfig           # WSL2 VM settings, copied to %USERPROFILE%\.wslconfig
 ├── alacritty/
@@ -520,6 +521,7 @@ dotfiles/
 ├── gitignore_global    # Global git ignore patterns
 ├── .gitignore          # Repo-specific ignores
 ├── claude-skills/      # Claude Code skills and agents (see its README.md)
+├── tests/              # pytest tests, run by bin/test
 └── nvim/               # Neovim configuration
     ├── init.lua
     └── lua/
