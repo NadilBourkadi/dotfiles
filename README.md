@@ -511,6 +511,7 @@ dotfiles/
 ├── starship.toml       # Starship prompt config
 ├── gitignore_global    # Global git ignore patterns
 ├── .gitignore          # Repo-specific ignores
+├── claude-skills/      # Claude Code skills and agents (see its README.md)
 └── nvim/               # Neovim configuration
     ├── init.lua
     └── lua/
