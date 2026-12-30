@@ -7,6 +7,13 @@
 - Flag ambiguity — ask rather than guessing.
 - **Smoke test every feature change before marking it done.** If you can test directly (scripts, CLI output, file state), do so and report results. If the feature requires visual or interactive verification (UI, tmux rendering, browser), perform the setup actions yourself and then explicitly prompt the user to verify, describing exactly what they should see and any regressions to watch for. Never consider a task complete without a test pass or an explicit user sign-off.
 
+## Tests
+
+Run `bin/test`. Code with logic gets tests when it is written or changed, and
+every bug fix brings a test that fails without the fix. Plain settings (toml,
+`tmux.conf`, starship, Neovim options, plugin lists) get no tests. No test
+waits for something to break first.
+
 ## Git and PR Workflow
 
 All changes follow this workflow — no exceptions:
