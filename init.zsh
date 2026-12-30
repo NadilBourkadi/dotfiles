@@ -94,6 +94,18 @@ if [[ -d "$DOTFILES_DIR/private" ]]; then
 fi
 
 # ─────────────────────────────────────────────────────────────
+# Claude Code skills
+# ─────────────────────────────────────────────────────────────
+
+# Guarded: set -e must not end the bootstrap over a missing or failing installer.
+if [[ -x "$DOTFILES_DIR/claude-skills/install.sh" ]]; then
+  "$DOTFILES_DIR/claude-skills/install.sh" ||
+    echo "  Warning: claude-skills/install.sh failed, continuing"
+else
+  echo "  Warning: claude-skills/install.sh missing or not executable, skipping"
+fi
+
+# ─────────────────────────────────────────────────────────────
 # Git config
 # ─────────────────────────────────────────────────────────────
 

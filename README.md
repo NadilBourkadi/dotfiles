@@ -25,6 +25,8 @@ zsh init.zsh
 
 The script will:
 - Create symbolic links for all config files
+- Link the Claude Code skills and agents in `claude-skills/` into `~/.claude`
+  (restart Claude Code to see new agents)
 - Configure git to use the global gitignore
 - Install Homebrew itself on Linux, then dependencies via `brew bundle` on both OSes
 - Install nvm + Node.js LTS (needed by copilot.vim and Mason's npm-based servers)
@@ -45,6 +47,12 @@ The script will:
 | `bin/claude-statusbar-hook` | `~/.local/bin/claude-statusbar-hook` |
 | `bin/claude-statusbar-status` | `~/.local/bin/claude-statusbar-status` |
 | `bin/alacritty-windows-sync` | `~/.local/bin/alacritty-windows-sync` |
+| `claude-skills/<skill>/` | `~/.claude/skills/<skill>` |
+| `claude-skills/agents/<name>.md` | `~/.claude/agents/<name>.md` |
+
+The skills and agents are linked by `claude-skills/install.sh`, which
+`init.zsh` runs; it skips any real file already at a target. Claude Code needs
+a restart to see new agents.
 
 `alacritty.toml` imports `theme.toml` through its symlink, so the repo can be
 cloned anywhere — but that means **pulling a change to the Alacritty config
