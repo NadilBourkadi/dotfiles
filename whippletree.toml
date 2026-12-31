@@ -1,0 +1,12 @@
+schema = 1
+tenant = "dotfiles"
+
+[protect]
+paths = []
+
+[review]
+prefixes = []
+names = []
+data_files = []
+data_prefixes = []
+closure_roots = []
